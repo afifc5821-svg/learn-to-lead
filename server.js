@@ -8,7 +8,7 @@ const nodemailer = require('nodemailer');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const APP_BASE_URL = process.env.APP_BASE_URL || `http://localhost:${PORT}`;
-const SESSION_SECRET = process.env.SESSION_SECRET || 'dev-secret-change-me';
+const SESSION_SECRET = process.env.SESSION_SECRET || 'learn-to-lead-secret-change-me';
 const ADMIN_EMAIL = process.env.ADMIN_APPROVAL_EMAIL || 'afifc5821@gmail.com';
 
 const DATA_DIR = path.join(__dirname, 'data');
@@ -21,11 +21,14 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use(express.static(__dirname));
+
 app.get('/', (req, res) => {
-  const publicIndex = path.join(__dirname, '..', 'public', 'index.html');
-  const rootIndex = path.join(__dirname, 'index.html');
-  if (fs.existsSync(publicIndex)) return res.sendFile(publicIndex);
-  if (fs.existsSync(rootIndex)) return res.sendFile(rootIndex);
+  const candidates = [
+    path.join(__dirname, 'index.html'),
+    path.join(__dirname, '..', 'public', 'index.html')
+  ];
+  const found = candidates.find(p => fs.existsSync(p));
+  if (found) return res.sendFile(found);
   res.status(404).send('index.html not found');
 });
 
@@ -46,13 +49,12 @@ function verifyPassword(password, stored) {
 function loadDb() {
   if (!fs.existsSync(DB_PATH)) {
     const initial = {
-      users: [
-        { id: 'admin', name: 'Main Admin (Afif)', role: 'admin', passwordHash: hashPassword('admin123'), approved: false, activeSessionToken: null, activeDevice: null },
-        { id: 'std-101', name: 'Sample Student', role: 'member', passwordHash: hashPassword('pass101'), approved: false, activeSessionToken: null, activeDevice: null }
-      ],
+      users: [],
       pendingApprovals: {},
       materials: [],
-      notices: [{ id: 'n-1', tag: 'Instruction', title: 'Single-Device Session Policy', body: 'Only one active device can stay signed in per member ID.' }]
+      notices: [
+        { id: 'n-1', tag: 'Instruction', title: 'Welcome to Learn to Lead', body: 'Register first. Approval requests go to afifc5821@gmail.com.' }
+      ]
     };
     fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2));
     return initial;
@@ -78,32 +80,58 @@ function verifyToken(token) {
   return JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
 }
 
-async function sendApprovalEmail({ user, device, approveUrl, declineUrl }) {
-  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD || !ADMIN_EMAIL) {
-    console.log('[APPROVAL LINK - DEV]', { userId: user.id, device, approveUrl, declineUrl });
-    return;
-  }
-  const transporter = nodemailer.createTransport({
+function createMailer() {
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) return null;
+  return nodemailer.createTransport({
     service: 'gmail',
     auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD }
   });
+}
+
+async function sendApprovalEmail({ user, approveUrl, declineUrl }) {
+  const transporter = createMailer();
+  if (!transporter) {
+    console.log('[MAIL NOT CONFIGURED - SET GMAIL_USER & GMAIL_APP_PASSWORD]', { userId: user.id, approveUrl });
+    return;
+  }
   await transporter.sendMail({
     from: `"Learn to Lead" <${process.env.GMAIL_USER}>`,
     to: ADMIN_EMAIL,
-    subject: `First-Time Login Request: ${user.name} (${user.id})`,
-    html: `<p><strong>${user.name}</strong> (<code>${user.id}</code>) requested first-time login from <strong>${device}</strong>.</p><p><a href="${approveUrl}">Allow Login</a> | <a href="${declineUrl}">Decline</a></p>`
+    subject: `Registration Approval Needed: ${user.name} (${user.role})`,
+    html: `
+      <p><strong>Name:</strong> ${user.name}<br/>
+      <strong>Role:</strong> ${user.role}<br/>
+      <strong>Class / Section:</strong> ${user.className} - ${user.section}<br/>
+      <strong>User ID:</strong> ${user.id}<br/>
+      <strong>User Gmail:</strong> ${user.email}</p>
+      <p><a href="${approveUrl}">Allow Registration</a> | <a href="${declineUrl}">Decline</a></p>
+    `
+  });
+}
+
+async function sendUserConfirmationEmail(user) {
+  const transporter = createMailer();
+  if (!transporter || !user.email) return;
+  await transporter.sendMail({
+    from: `"Learn to Lead" <${process.env.GMAIL_USER}>`,
+    to: user.email,
+    subject: 'Learn to Lead — Registration Approved',
+    html: `<p>Hi ${user.name},</p><p>Your <strong>${user.role}</strong> account (<code>${user.id}</code>) is now approved. You can log in at <a href="${APP_BASE_URL}">${APP_BASE_URL}</a>.</p>`
   });
 }
 
 function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  const queryToken = req.query.token ? String(req.query.token) : '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : queryToken;
   const decoded = verifyToken(token);
   if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
   const db = loadDb();
   const user = db.users.find(u => u.id === decoded.userId);
   if (!user || user.activeSessionToken !== token) return res.status(401).json({ error: 'Session moved or expired' });
-  req.db = db; req.user = user; next();
+  req.db = db;
+  req.user = user;
+  next();
 }
 
 function requireAdmin(req, res, next) {
@@ -114,7 +142,10 @@ function requireAdmin(req, res, next) {
 const upload = multer({
   storage: multer.diskStorage({
     destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-    filename: (req, file, cb) => cb(null, `${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_')}`)
+    filename: (req, file, cb) => {
+      const safe = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+      cb(null, `${Date.now()}-${safe}`);
+    }
   }),
   limits: { fileSize: 25 * 1024 * 1024 }
 });
@@ -122,14 +153,12 @@ const upload = multer({
 app.post('/api/register', async (req, res) => {
   const { name, className, section, email, userId, password, role } = req.body || {};
   if (!name || !className || !section || !email || !userId || !password) {
-    return res.status(400).json({ error: 'All registration fields are required' });
+    return res.status(400).json({ error: 'All fields are required' });
   }
   const db = loadDb();
-  if (db.users.some(u => u.id === userId)) {
-    return res.status(409).json({ error: 'User ID already exists' });
-  }
+  if (db.users.some(u => u.id === userId)) return res.status(409).json({ error: 'User ID already exists' });
   const regRole = role === 'admin' ? 'admin' : 'member';
-  db.users.push({
+  const newUser = {
     id: userId,
     name,
     className,
@@ -140,56 +169,54 @@ app.post('/api/register', async (req, res) => {
     approved: false,
     activeSessionToken: null,
     activeDevice: null
-  });
+  };
+  db.users.push(newUser);
   const key = crypto.randomBytes(24).toString('hex');
-  db.pendingApprovals[key] = { type: 'register', userId, name, className, section, email, role: regRole, createdAt: Date.now() };
+  db.pendingApprovals[key] = { userId, createdAt: Date.now() };
   saveDb(db);
-  await sendApprovalEmail({
-    user: { id: userId, name: `${name} (${regRole}, ${className}-${section}, ${email})` },
-    device: 'Registration Request',
-    approveUrl: `${APP_BASE_URL}/api/approvals/${key}?decision=approve`,
-    declineUrl: `${APP_BASE_URL}/api/approvals/${key}?decision=decline`
-  });
-  res.status(201).json({ message: 'Registration sent to afifc5821@gmail.com for approval' });
+
+  const approveUrl = `${APP_BASE_URL}/api/approvals/${key}?decision=approve`;
+  const declineUrl = `${APP_BASE_URL}/api/approvals/${key}?decision=decline`;
+  await sendApprovalEmail({ user: newUser, approveUrl, declineUrl });
+  res.status(201).json({ message: `Registration sent to ${ADMIN_EMAIL} for approval.` });
 });
 
-app.post('/api/login', async (req, res) => {
-  const { userId, password, role, device } = req.body || {};
-  const db = loadDb();
-  const user = db.users.find(u => u.id === userId && (!role || u.role === role));
-  if (!user || !verifyPassword(password || '', user.passwordHash)) return res.status(401).json({ error: 'Invalid credentials' });
-  if (!user.approved) {
-    const key = crypto.randomBytes(24).toString('hex');
-    db.pendingApprovals[key] = { userId: user.id, device: device || 'Unknown Device', createdAt: Date.now() };
-    saveDb(db);
-    await sendApprovalEmail({
-      user,
-      device: device || 'Unknown Device',
-      approveUrl: `${APP_BASE_URL}/api/approvals/${key}?decision=approve`,
-      declineUrl: `${APP_BASE_URL}/api/approvals/${key}?decision=decline`
-    });
-    return res.status(403).json({ code: 'APPROVAL_REQUIRED', message: 'First-time approval email sent to Gmail.' });
-  }
-  const deviceLabel = device || 'Browser Session';
-  if (user.activeSessionToken && user.activeDevice && user.activeDevice !== deviceLabel) {
-    return res.status(409).json({ code: 'DEVICE_LOCKED', message: `Already active on ${user.activeDevice}.` });
-  }
-  const token = signToken({ userId: user.id, role: user.role, iat: Date.now() });
-  user.activeSessionToken = token;
-  user.activeDevice = deviceLabel;
-  saveDb(db);
-  res.json({ token, user: { id: user.id, name: user.name, role: user.role, device: deviceLabel } });
-});
-
-app.get('/api/approvals/:key', (req, res) => {
+app.get('/api/approvals/:key', async (req, res) => {
   const db = loadDb();
   const entry = db.pendingApprovals[req.params.key];
   if (!entry) return res.status(404).send('Approval link expired or already used.');
   const user = db.users.find(u => u.id === entry.userId);
-  if (user && req.query.decision === 'approve') user.approved = true;
+  const allow = req.query.decision === 'approve';
+  if (user && allow) {
+    user.approved = true;
+    await sendUserConfirmationEmail(user);
+  }
   delete db.pendingApprovals[req.params.key];
   saveDb(db);
-  res.send(req.query.decision === 'approve' ? `Approved ${entry.userId}.` : `Declined ${entry.userId}.`);
+  res.send(allow ? `Approved ${entry.userId}. Confirmation email sent.` : `Declined ${entry.userId}.`);
+});
+
+app.post('/api/login', (req, res) => {
+  const { userId, password, role, device } = req.body || {};
+  const db = loadDb();
+  const user = db.users.find(u => u.id === userId && (!role || u.role === role));
+  if (!user || !verifyPassword(password || '', user.passwordHash)) return res.status(401).json({ error: 'Invalid User ID or Password' });
+  if (!user.approved) return res.status(403).json({ error: 'Account pending Gmail approval' });
+
+  const deviceLabel = device || 'Browser Session';
+  if (user.activeSessionToken && user.activeDevice && user.activeDevice !== deviceLabel) {
+    return res.status(409).json({ error: `Account already active on ${user.activeDevice}. Sign out there first.` });
+  }
+
+  const token = signToken({ userId: user.id, role: user.role, iat: Date.now() });
+  user.activeSessionToken = token;
+  user.activeDevice = deviceLabel;
+  saveDb(db);
+
+  res.json({
+    token,
+    user: { id: user.id, name: user.name, role: user.role, className: user.className, section: user.section, device: deviceLabel }
+  });
 });
 
 app.post('/api/logout', requireAuth, (req, res) => {
@@ -200,22 +227,23 @@ app.post('/api/logout', requireAuth, (req, res) => {
 });
 
 app.get('/api/portal', requireAuth, (req, res) => {
-  res.json({ user: { id: req.user.id, name: req.user.name, role: req.user.role, device: req.user.activeDevice }, materials: req.db.materials, notices: req.db.notices });
+  const safeUsers = req.user.role === 'admin'
+    ? req.db.users.map(u => ({ id: u.id, name: u.name, role: u.role, email: u.email, approved: u.approved, activeDevice: u.activeDevice }))
+    : [];
+  res.json({
+    user: { id: req.user.id, name: req.user.name, role: req.user.role, className: req.user.className, section: req.user.section, device: req.user.activeDevice },
+    materials: req.db.materials,
+    notices: req.db.notices,
+    users: safeUsers
+  });
 });
 
 app.get('/api/materials/:id/download', requireAuth, (req, res) => {
   const mat = req.db.materials.find(m => m.id === req.params.id);
   if (!mat) return res.status(404).json({ error: 'Not found' });
-  res.download(path.join(UPLOAD_DIR, mat.storedName), mat.fileName);
-});
-
-app.post('/api/admin/members', requireAuth, requireAdmin, (req, res) => {
-  const { id, name, password } = req.body || {};
-  if (!id || !name || !password) return res.status(400).json({ error: 'id, name, password required' });
-  if (req.db.users.some(u => u.id === id)) return res.status(409).json({ error: 'User ID exists' });
-  req.db.users.push({ id, name, role: 'member', passwordHash: hashPassword(password), approved: false, activeSessionToken: null, activeDevice: null });
-  saveDb(req.db);
-  res.status(201).json({ ok: true, id });
+  const filePath = path.join(UPLOAD_DIR, mat.storedName);
+  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File missing' });
+  res.sendFile(filePath);
 });
 
 app.post('/api/admin/members/:id/reset-lock', requireAuth, requireAdmin, (req, res) => {
@@ -228,18 +256,25 @@ app.post('/api/admin/members/:id/reset-lock', requireAuth, requireAdmin, (req, r
 });
 
 app.post('/api/admin/notices', requireAuth, requireAdmin, (req, res) => {
-  const notice = { id: `n-${Date.now()}`, tag: req.body.tag || 'Notice', title: req.body.title, body: req.body.body };
+  const notice = { id: `n-${Date.now()}`, tag: req.body.tag || 'Notice', title: req.body.title, body: `${req.body.body} — ${req.user.name}` };
   req.db.notices.unshift(notice);
   saveDb(req.db);
   res.status(201).json(notice);
 });
 
 app.post('/api/admin/materials', requireAuth, requireAdmin, upload.single('pdf'), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'PDF file required' });
-  const item = { id: `m-${Date.now()}`, title: req.body.title || req.file.originalname, subject: req.body.subject || 'General', summary: req.body.summary || '', fileName: req.file.originalname, storedName: req.file.filename };
+  if (!req.file) return res.status(400).json({ error: 'File required' });
+  const item = {
+    id: `m-${Date.now()}`,
+    title: req.body.title || req.file.originalname,
+    subject: req.body.subject || '',
+    summary: req.body.summary || '',
+    fileName: req.file.originalname,
+    storedName: req.file.filename
+  };
   req.db.materials.unshift(item);
   saveDb(req.db);
   res.status(201).json(item);
 });
 
-app.listen(PORT, () => console.log(`Learn to Lead server running on ${APP_BASE_URL}`));
+app.listen(PORT, () => console.log(`Learn to Lead running on ${APP_BASE_URL}`));
