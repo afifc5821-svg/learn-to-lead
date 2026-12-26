@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn to Lead — Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .toast-enter { animation: toastIn 0.2s ease-out; }
+    @keyframes toastIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0">LL</div>
+        <div class="truncate">
+          <div class="font-semibold text-sm sm:text-base truncate">Learn to Lead</div>
+          <div class="text-xs text-slate-500 hidden sm:block">Registration, Gmail Approval &amp; Study Vault</div>
+        </div>
+      </div>
+      <div id="headerSessionArea" class="flex items-center gap-2"></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    <div class="mb-6 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <span class="font-semibold">Demo Mode:</span> Registration requests, <span class="font-mono">afifc5821@gmail.com</span> admin alerts, user confirmation emails, and single-device locks are simulated in memory.
+      </div>
+      <button id="resetDemoBtn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-medium transition shrink-0">
+        Reset Demo
+      </button>
+    </div>
+
+    <!-- Auth Section (Register First) -->
+    <section id="authView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 mb-5">
+          <button id="modeRegisterBtn" type="button" class="py-2 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition">
+            Register
+          </button>
+          <button id="modeLoginBtn" type="button" class="py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+            Login
+          </button>
+        </div>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold text-slate-900">Create Account</h1>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">Approval Required</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="regRoleAdminBtn" type="button" class="py-2 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-semibold">
+              Admin Register
+            </button>
+            <button id="regRoleMemberBtn" type="button" class="py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">
+              Member Register
+            </button>
+          </div>
+
+          <div>
+            <label for="regName" class="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
+            <input id="regName" type="text" required placeholder="e.g. Afif Chowdhury"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="regClass" class="block text-xs font-medium text-slate-700 mb-1">Class</label>
+              <input id="regClass" type="text" required placeholder="e.g. Class 11"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="regSection" class="block text-xs font-medium text-slate-700 mb-1">Section</label>
+              <input id="regSection" type="text" required placeholder="e.g. A"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="regEmail" class="block text-xs font-medium text-slate-700 mb-1">Gmail Address</label>
+            <input id="regEmail" type="email" required placeholder="student@gmail.com"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="regUserId" class="block text-xs font-medium text-slate-700 mb-1">Choose User ID</label>
+              <input id="regUserId" type="text" required placeholder="e.g. admin-afif"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="regPassword" class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+              <input id="regPassword" type="password" required placeholder="Create password"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+            Submit Registration Request
+          </button>
+        </form>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold text-slate-900">Sign In</h1>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Approved Only</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="loginRoleAdminBtn" type="button" class="py-2 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-semibold">
+              Admin Login
+            </button>
+            <button id="loginRoleMemberBtn" type="button" class="py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">
+              Member Login
+            </button>
+          </div>
+
+          <div>
+            <label for="loginUserId" class="block text-xs font-medium text-slate-700 mb-1">User ID</label>
+            <input id="loginUserId" type="text" required placeholder="Enter registered User ID"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+            <input id="loginPassword" type="password" required placeholder="Enter password"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="loginDevice" class="block text-xs font-medium text-slate-700 mb-1">Device</label>
+            <select id="loginDevice" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="Android Phone (Chrome)">Android Phone (Chrome)</option>
+              <option value="Windows Laptop (Edge)">Windows Laptop (Edge)</option>
+              <option value="iPad Tablet (Safari)">iPad Tablet (Safari)</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            Login
+          </button>
+        </form>
+
+        <div id="authFeedback" class="mt-4 hidden rounded-xl p-3.5 text-xs sm:text-sm border"></div>
+      </div>
+
+      <!-- Simulated Gmail Panels -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Main Admin Gmail: afifc5821@gmail.com</h2>
+              <p class="text-xs text-slate-500">Registration approval requests arrive here first.</p>
+            </div>
+            <span id="pendingCountBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">0 Pending</span>
+          </div>
+          <div id="adminMailList" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="mb-3">
+            <h2 class="text-base font-bold text-slate-900">User Gmail Notifications (Sent After Approval)</h2>
+            <p class="text-xs text-slate-500">Once you approve, the registered user gets a confirmation email on their own Gmail.</p>
+          </div>
+          <div id="userMailList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portal View -->
+    <section id="portalView" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Signed In</div>
+          <div id="sessionName" class="font-bold text-slate-900 mt-0.5"></div>
+          <div id="sessionMeta" class="text-xs text-slate-500 mt-1"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Active Device Lock</div>
+          <div id="sessionDevice" class="font-bold text-slate-900 mt-0.5"></div>
+          <div class="text-xs text-emerald-700 mt-1">Single-device session enforced</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Notes &amp; PDFs</div>
+          <div id="materialCount" class="font-bold text-slate-900 mt-0.5"></div>
+          <div class="text-xs text-slate-500 mt-1">Class materials ready</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <button data-tab="materials" class="portal-tab px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white">Notes &amp; PDFs</button>
+        <button data-tab="notices" class="portal-tab px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Notices &amp; Instructions</button>
+        <button id="adminTabBtn" data-tab="admin" class="portal-tab hidden px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200">Admin Panel</button>
+      </div>
+
+      <div id="tab-materials" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="tab-notices" class="hidden space-y-3"></div>
+      <div id="tab-admin" class="hidden grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h3 class="font-bold text-slate-900">Upload File (PDF or Photo)</h3>
+            <form id="addMaterialForm" class="space-y-3">
+              <input id="matTitle" type="text" required placeholder="File title (e.g. Chapter 2 Notes / Diagram)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="matFileInput" type="file" accept=".pdf,image/*" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <textarea id="matSummary" rows="2" required placeholder="Short description or note..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Upload &amp; Publish</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h3 class="font-bold text-slate-900">Post Notice or Instruction</h3>
+            <form id="addNoticeForm" class="space-y-3">
+              <select id="noticeTag" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Notice">Notice</option>
+                <option value="Instruction">Instruction</option>
+              </select>
+              <input id="noticeTitle" type="text" required placeholder="Notice or instruction heading" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <textarea id="noticeBody" rows="3" required placeholder="Write the announcement or instruction for members..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Post Update</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 h-fit">
+          <h3 class="font-bold text-slate-900">Registered Accounts &amp; Device Locks</h3>
+          <div id="accountsList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const INITIAL_STATE = {
+      accounts: [],
+      adminInbox: [],
+      userOutbox: [],
+      materials: [
+        { id: 'm-1', title: 'Leadership & Study Framework', fileName: 'learn-to-lead-guide.pdf', summary: 'Weekly study targets, exam rules, and note submission format.' },
+        { id: 'm-2', title: 'Core Concepts Lecture Notes', fileName: 'core-concepts-notes.pdf', summary: 'Summary sheet with practice questions.' }
+      ],
+      notices: [
+        { id: 'n-1', tag: 'Instruction', title: 'Registration First', body: 'New Admin and Member accounts must register first and wait for approval at afifc5821@gmail.com.' }
+      ],
+      session: null
+    };
+
+    let state = JSON.parse(JSON.stringify(INITIAL_STATE));
+    let authMode = 'register';
+    let regRole = 'admin';
+    let loginRole = 'admin';
+    let activeTab = 'materials';
+
+    function toast(msg, tone = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = { info: 'bg-slate-900 text-white', success: 'bg-emerald-700 text-white', error: 'bg-rose-700 text-white' };
+      el.className = `toast-enter px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg ${colors[tone] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function setFeedback(msg, tone = 'info') {
+      const el = document.getElementById('authFeedback');
+      el.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      if (tone === 'error') el.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+      else if (tone === 'warn') el.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+      else el.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      el.textContent = msg;
+    }
+
+    function updateAuthToggle() {
+      const isReg = authMode === 'register';
+      document.getElementById('modeRegisterBtn').className = isReg
+        ? 'py-2 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition'
+        : 'py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('modeLoginBtn').className = !isReg
+        ? 'py-2 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition'
+        : 'py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('registerForm').classList.toggle('hidden', !isReg);
+      document.getElementById('loginForm').classList.toggle('hidden', isReg);
+
+      document.getElementById('regRoleAdminBtn').className = regRole === 'admin'
+        ? 'py-2 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-semibold'
+        : 'py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold';
+      document.getElementById('regRoleMemberBtn').className = regRole === 'member'
+        ? 'py-2 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-semibold'
+        : 'py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold';
+
+      document.getElementById('loginRoleAdminBtn').className = loginRole === 'admin'
+        ? 'py-2 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-semibold'
+        : 'py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold';
+      document.getElementById('loginRoleMemberBtn').className = loginRole === 'member'
+        ? 'py-2 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-semibold'
+        : 'py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold';
+    }
+
+    function renderHeader() {
+      const area = document.getElementById('headerSessionArea');
+      if (!state.session) {
+        area.innerHTML = `<span class="text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-medium">Register / Sign In</span>`;
+        return;
+      }
+      area.innerHTML = `
+        <span class="hidden sm:inline text-xs text-slate-600">${state.session.name} (${state.session.role})</span>
+        <button id="logoutBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">Sign Out</button>
+      `;
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        const acc = state.accounts.find(a => a.userId === state.session.userId);
+        if (acc) acc.activeDevice = null;
+        state.session = null;
+        toast('Signed out and released device lock.', 'info');
+        renderAll();
+      });
+    }
+
+    function renderEmails() {
+      const pending = state.adminInbox.filter(m => m.status === 'pending');
+      document.getElementById('pendingCountBadge').textContent = `${pending.length} Pending`;
+
+      const adminList = document.getElementById('adminMailList');
+      if (state.adminInbox.length === 0) {
+        adminList.innerHTML = `<div class="text-xs text-slate-500 py-5 text-center border border-dashed border-slate-200 rounded-xl">No registration requests yet. Submit the Register form on the left.</div>`;
+      } else {
+        adminList.innerHTML = state.adminInbox.map(mail => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-semibold text-slate-900">${mail.role.toUpperCase()} Registration: ${mail.name}</div>
+                <div class="text-xs text-slate-600 mt-0.5">Class: ${mail.className} • Sec: ${mail.section} • Gmail: ${mail.email} • ID: ${mail.userId}</div>
+              </div>
+              <span class="text-xs px-2 py-0.5 rounded-full font-medium ${mail.status === 'pending' ? 'bg-amber-100 text-amber-900' : mail.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${mail.status}</span>
+            </div>
+            ${mail.status === 'pending' ? `
+              <div class="flex gap-2 mt-3">
+                <button data-approve="${mail.id}" type="button" class="approve-reg-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">Allow Registration</button>
+                <button data-reject="${mail.id}" type="button" class="reject-reg-btn px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-medium">Decline</button>
+              </div>` : ''}
+          </div>
+        `).join('');
+
+        adminList.querySelectorAll('.approve-reg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mail = state.adminInbox.find(m => m.id === btn.getAttribute('data-approve'));
+            if (!mail) return;
+            mail.status = 'approved';
+            const acc = state.accounts.find(a => a.userId === mail.userId);
+            if (acc) acc.approved = true;
+            state.userOutbox.unshift({
+              to: mail.email,
+              subject: 'Learn to Lead — Registration Approved',
+              body: `Hi ${mail.name}, your ${mail.role} account (${mail.userId}) is now approved. You can sign in.`
+            });
+            toast(`Approved ${mail.userId}. Confirmation sent to ${mail.email}.`, 'success');
+            renderAll();
+          });
+        });
+
+        adminList.querySelectorAll('.reject-reg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mail = state.adminInbox.find(m => m.id === btn.getAttribute('data-reject'));
+            if (!mail) return;
+            mail.status = 'declined';
+            toast(`Declined registration for ${mail.userId}.`, 'error');
+            renderAll();
+          });
+        });
+      }
+
+      const userList = document.getElementById('userMailList');
+      if (state.userOutbox.length === 0) {
+        userList.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center border border-dashed border-slate-200 rounded-xl">No user approval emails sent yet.</div>`;
+      } else {
+        userList.innerHTML = state.userOutbox.map(item => `
+          <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs">
+            <div class="font-semibold text-emerald-950">To: ${item.to} — ${item.subject}</div>
+            <div class="text-slate-700 mt-0.5">${item.body}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderPortal() {
+      const authView = document.getElementById('authView');
+      const portalView = document.getElementById('portalView');
+      if (!state.session) {
+        authView.classList.remove('hidden');
+        portalView.classList.add('hidden');
+        return;
+      }
+      authView.classList.add('hidden');
+      portalView.classList.remove('hidden');
+
+      document.getElementById('sessionName').textContent = state.session.name;
+      document.getElementById('sessionMeta').textContent = `${state.session.role.toUpperCase()} • ${state.session.className} (${state.session.section})`;
+      document.getElementById('sessionDevice').textContent = state.session.device;
+      document.getElementById('materialCount').textContent = `${state.materials.length} Files`;
+
+      const adminTabBtn = document.getElementById('adminTabBtn');
+      adminTabBtn.classList.toggle('hidden', state.session.role !== 'admin');
+      if (activeTab === 'admin' && state.session.role !== 'admin') activeTab = 'materials';
+
+      document.querySelectorAll('.portal-tab').forEach(btn => {
+        const isAct = btn.getAttribute('data-tab') === activeTab;
+        btn.className = isAct
+          ? 'portal-tab px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white'
+          : 'portal-tab px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200';
+        if (btn.id === 'adminTabBtn' && state.session.role !== 'admin') btn.classList.add('hidden');
+      });
+
+      document.getElementById('tab-materials').classList.toggle('hidden', activeTab !== 'materials');
+      document.getElementById('tab-notices').classList.toggle('hidden', activeTab !== 'notices');
+      const adminTab = document.getElementById('tab-admin');
+      adminTab.classList.toggle('hidden', activeTab !== 'admin');
+      adminTab.classList.toggle('grid', activeTab === 'admin');
+
+      document.getElementById('tab-materials').innerHTML = state.materials.map(m => {
+        const isImage = m.mimeType && m.mimeType.startsWith('image/');
+        const preview = isImage && m.dataUrl
+          ? `<img src="${m.dataUrl}" alt="${m.title}" class="w-full h-44 object-cover rounded-xl border border-slate-200 mb-3" />`
+          : '';
+        const actionLabel = isImage ? 'Download Photo' : 'Download PDF';
+        const uploaderLine = m.uploadedBy ? `<div class="text-[11px] text-slate-400 mt-1.5">Uploaded by ${m.uploadedBy}</div>` : '';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-3">
+            <div>
+              ${preview}
+              <h3 class="font-bold text-slate-900">${m.title}</h3>
+              <p class="text-sm text-slate-600 mt-1">${m.summary}</p>
+              ${uploaderLine}
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
+              <span class="text-xs font-mono text-slate-500 truncate">${m.fileName}</span>
+              <button data-dl="${m.id}" type="button" class="dl-btn px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-medium shrink-0">${actionLabel}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.dl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = state.materials.find(x => x.id === btn.getAttribute('data-dl'));
+          if (!m) return;
+          const a = document.createElement('a');
+          if (m.dataUrl) {
+            a.href = m.dataUrl;
+          } else {
+            const blob = new Blob([`Learn to Lead\n${m.title}\n${m.summary}`], { type: 'application/pdf' });
+            a.href = URL.createObjectURL(blob);
+          }
+          a.download = m.fileName;
+          a.click();
+          if (!m.dataUrl) URL.revokeObjectURL(a.href);
+          toast(`Downloaded ${m.fileName}`, 'success');
+        });
+      });
+
+      document.getElementById('tab-notices').innerHTML = state.notices.map(n => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">${n.tag}</span>
+          <h3 class="font-bold text-slate-900 mt-2">${n.title}</h3>
+          <p class="text-sm text-slate-600 mt-1">${n.body}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('accountsList').innerHTML = state.accounts.map(a => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200">
+          <div>
+            <div class="font-semibold text-slate-900">${a.name} (${a.userId}) • ${a.role}</div>
+            <div class="text-slate-500">${a.email} • ${a.approved ? 'Approved' : 'Pending'} • ${a.activeDevice ? `Locked: ${a.activeDevice}` : 'Unlocked'}</div>
+          </div>
+          ${a.activeDevice ? `<button data-unlock="${a.userId}" type="button" class="unlock-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">Reset Lock</button>` : ''}
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.unlock-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const acc = state.accounts.find(a => a.userId === btn.getAttribute('data-unlock'));
+          if (acc) {
+            acc.activeDevice = null;
+            toast(`Device lock reset for ${acc.userId}`, 'success');
+            renderPortal();
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      updateAuthToggle();
+      renderHeader();
+      renderEmails();
+      renderPortal();
+    }
+
+    document.getElementById('modeRegisterBtn').addEventListener('click', () => { authMode = 'register'; updateAuthToggle(); });
+    document.getElementById('modeLoginBtn').addEventListener('click', () => { authMode = 'login'; updateAuthToggle(); });
+    document.getElementById('regRoleAdminBtn').addEventListener('click', () => { regRole = 'admin'; updateAuthToggle(); });
+    document.getElementById('regRoleMemberBtn').addEventListener('click', () => { regRole = 'member'; updateAuthToggle(); });
+    document.getElementById('loginRoleAdminBtn').addEventListener('click', () => { loginRole = 'admin'; updateAuthToggle(); });
+    document.getElementById('loginRoleMemberBtn').addEventListener('click', () => { loginRole = 'member'; updateAuthToggle(); });
+
+    document.getElementById('registerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const className = document.getElementById('regClass').value.trim();
+      const section = document.getElementById('regSection').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const userId = document.getElementById('regUserId').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (state.accounts.some(a => a.userId === userId)) {
+        setFeedback('User ID already exists. Choose another User ID.', 'error');
+        return;
+      }
+
+      state.accounts.push({ userId, password, name, className, section, email, role: regRole, approved: false, activeDevice: null });
+      state.adminInbox.unshift({ id: `req-${Date.now()}`, userId, name, className, section, email, role: regRole, status: 'pending' });
+      e.target.reset();
+      setFeedback('Registration request sent to afifc5821@gmail.com. Once allowed, a confirmation email is sent to your Gmail and you can log in.', 'warn');
+      toast('Approval request sent to afifc5821@gmail.com', 'info');
+      renderEmails();
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const userId = document.getElementById('loginUserId').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const device = document.getElementById('loginDevice').value;
+
+      const acc = state.accounts.find(a => a.userId === userId && a.password === password);
+      if (!acc) {
+        setFeedback('Invalid User ID or Password. Register first if you have not created an account.', 'error');
+        return;
+      }
+      if (acc.role !== loginRole) {
+        setFeedback(`This account is registered as ${acc.role}. Switch the login role above.`, 'error');
+        return;
+      }
+      if (!acc.approved) {
+        setFeedback('Registration not approved yet. Wait for afifc5821@gmail.com approval.', 'warn');
+        return;
+      }
+      if (acc.activeDevice && acc.activeDevice !== device) {
+        setFeedback(`Blocked: ${acc.userId} is already active on "${acc.activeDevice}".`, 'error');
+        return;
+      }
+
+      acc.activeDevice = device;
+      state.session = { ...acc, device };
+      document.getElementById('authFeedback').classList.add('hidden');
+      toast(`Welcome, ${acc.name}`, 'success');
+      renderAll();
+    });
+
+    document.querySelectorAll('.portal-tab').forEach(btn => {
+      btn.addEventListener('click', () => { activeTab = btn.getAttribute('data-tab'); renderPortal(); });
+    });
+
+    document.getElementById('addMaterialForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('matTitle').value.trim();
+      const fileInput = document.getElementById('matFileInput');
+      const file = fileInput.files && fileInput.files[0];
+      const summary = document.getElementById('matSummary').value.trim();
+      if (!file) {
+        toast('Please choose a PDF or photo file.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.materials.unshift({
+          id: `m-${Date.now()}`,
+          title,
+          fileName: file.name,
+          mimeType: file.type || 'application/pdf',
+          dataUrl: String(reader.result || ''),
+          uploadedBy: state.session ? `${state.session.name} (${state.session.userId})` : 'Admin',
+          summary
+        });
+        e.target.reset();
+        toast(`Uploaded ${file.name}`, 'success');
+        renderPortal();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('addNoticeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const tag = document.getElementById('noticeTag').value;
+      const title = document.getElementById('noticeTitle').value.trim();
+      const body = document.getElementById('noticeBody').value.trim();
+      state.notices.unshift({
+        id: `n-${Date.now()}`,
+        tag,
+        title,
+        body: `${body} — Posted by ${state.session ? state.session.name : 'Admin'}`
+      });
+      e.target.reset();
+      toast(`Posted ${tag.toLowerCase()}.`, 'success');
+      renderPortal();
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      document.getElementById('authFeedback').classList.add('hidden');
+      toast('Demo reset.', 'info');
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
